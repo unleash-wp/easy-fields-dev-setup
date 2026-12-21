@@ -1,6 +1,7 @@
 # Easy Fields dev setup
 
-Templates and snippets for building with Easy Fields: real fields for the
+Templates and snippets for building with
+[Easy Fields](https://support.unleash-wp.com/en/guides/easy-fields/introduction): real fields for the
 PHP-only blocks of WordPress, for your posts and for options pages. Copy what
 you need into your theme.
 
@@ -9,7 +10,9 @@ version 0.2.0.
 
 ## In 2 minutes
 
-**1. Activate Easy Fields.**
+**1. Activate Easy Fields.** The
+[handbook](https://support.unleash-wp.com/en/guides/easy-fields/introduction)
+shows how to start.
 
 **2. Copy one block.** Copy `templates/theme/blocks/card/` into the `blocks/`
 folder of your theme:

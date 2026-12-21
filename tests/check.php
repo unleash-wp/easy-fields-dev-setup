@@ -91,6 +91,7 @@ foreach ( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ) as $folder ) {
 }
 
 // Field folders, and the groups registered in code.
+$folder_fields = array();
 foreach ( glob( "$root/templates/theme/fields/*", GLOB_ONLYDIR ) as $type ) {
 	$fields = array();
 	foreach ( glob( "$type/*/field.php" ) as $file ) {
@@ -99,6 +100,7 @@ foreach ( glob( "$root/templates/theme/fields/*", GLOB_ONLYDIR ) as $type ) {
 		$fields[ basename( dirname( $file ) ) ] = $field;
 	}
 	check_fields( $fields, 'fields/' . basename( $type ) );
+	$folder_fields[ basename( $type ) ] = $fields;
 }
 foreach ( glob( "$root/templates/theme/inc/*.php" ) as $file ) {
 	require $file;
@@ -115,9 +117,40 @@ foreach ( \UnleashWP\Fields\extended_blocks() as $target => $entry ) {
 	check_block( array( 'extends' => $target, 'easy_fields' => $entry['fields'] ), "extends $target" );
 }
 
+// Templates outside the block folders read names that must be defined where they read from.
+$options = array();
+foreach ( array_keys( \UnleashWP\Fields\options_pages() ) as $slug ) {
+	$options += \UnleashWP\Fields\page_fields( (string) $slug );
+}
+$defined = array(
+	'option'    => $options,
+	'get_post()' => $folder_fields['post'] ?? array(),
+	'$block'    => \UnleashWP\Fields\extended_blocks()['core/button']['fields'] ?? array(),
+);
+foreach ( array_merge( glob( "$root/templates/theme/template-parts/*.php" ), glob( "$root/templates/theme/inc/*.php" ) ) as $file ) {
+	$code  = file_get_contents( $file );
+	$short = substr( $file, strlen( $root ) + 1 );
+	preg_match_all( '/easy_fields_get(_option)?\( \'([^\']+)\'(?:, (get_post\(\)|\$block))?/', $code, $reads, PREG_SET_ORDER );
+	// A call the pattern cannot read would pass unchecked.
+	if ( count( $reads ) !== preg_match_all( '/easy_fields_get(_option)?\(/', $code ) ) {
+		fail( "$short: a read this check cannot follow" );
+	}
+	foreach ( $reads as $read ) {
+		$from = '_option' === $read[1] ? 'option' : ( $read[3] ?? '' );
+		if ( ! isset( $defined[ $from ][ $read[2] ] ) ) {
+			fail( "$short: no field {$read[2]} to read from $from" );
+		}
+	}
+}
+
 // Snippets: syntax, and the fields they insert.
 $snippets = json_decode( file_get_contents( "$root/vscode/snippets/php.json" ), true );
 $types    = array();
+foreach ( array_count_values( array_column( $snippets, 'prefix' ) ) as $prefix => $count ) {
+	if ( $count > 1 ) {
+		fail( "the prefix $prefix is used $count times" );
+	}
+}
 foreach ( $snippets as $title => $snippet ) {
 	$code   = expand( $snippet['body'] );
 	$texts .= $code;

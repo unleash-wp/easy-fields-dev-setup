@@ -1,6 +1,6 @@
 # Easy Fields Snippets
 
-PHP snippets for [Easy Fields](https://github.com/unleash-wp/easy-fields-dev-setup).
+PHP snippets for [Easy Fields](https://support.unleash-wp.com/en/guides/easy-fields/introduction).
 Type a prefix in a PHP file, press Tab and fill in the blanks.
 
 ## Install
@@ -24,7 +24,7 @@ Visual Studio Code.
 | `ef-render` | `blocks/<slug>/render.php` |
 | `ef-field-...` | one field, for example `ef-field-image` or `ef-field-select` |
 | `ef-conditions` | a condition for a field |
-| `ef-field-file` | `fields/<post-type>/<field>/field.php` |
+| `ef-field-php` | `fields/<post-type>/<field>/field.php` |
 | `ef-group-file` | `fields/<post-type>/group.php` |
 | `ef-group` | a field group in PHP |
 | `ef-options-page` | an options page with a field |
@@ -34,7 +34,8 @@ Visual Studio Code.
 | `ef-get-post` | read a post field |
 | `ef-get-option`, `ef-update-option` | read or write an option field |
 
-`ef-field-...` snippets are entries of an `easy_fields` array.
+`ef-field-...` snippets are entries of an `easy_fields` array, except
+`ef-field-php`, which is a whole file.
 
 ## License
 
