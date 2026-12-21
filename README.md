@@ -1,0 +1,117 @@
+# Easy Fields dev setup
+
+Templates and snippets for building with Easy Fields: real fields for the
+PHP-only blocks of WordPress, for your posts and for options pages. Copy what
+you need into your theme.
+
+Easy Fields needs WordPress 7.2+ and PHP 8.1+. The examples are written for
+version 0.2.0.
+
+## In 2 minutes
+
+**1. Activate Easy Fields.**
+
+**2. Copy one block.** Copy `templates/theme/blocks/card/` into the `blocks/`
+folder of your theme:
+
+```
+my-theme/blocks/card/block.php    name, title and fields
+my-theme/blocks/card/render.php   the output
+```
+
+There is no build step and no `block.json`. The folder registers the block.
+
+**3. Use it.** Open a page, add the **Card** block and fill in its image, title
+and link.
+
+**4. Check it.** From the site root:
+
+```sh
+wp easy-fields check wp-content/themes/my-theme/blocks/card
+```
+
+One line per problem, with the way to fix it. Exit code 0 means no errors.
+
+## Reading values
+
+```php
+easy_fields_get( 'title', $block );                             // block field
+easy_fields_get( 'acme_subtitle', get_post() );                 // post field
+easy_fields_get_option( 'acme_phone' );                         // options page
+easy_fields_get( 'image', $block, array( 'html' => true ) );    // ready to print
+```
+
+Values are clean, not escaped. Escape them where you print them, or ask for
+`'html' => true`.
+
+## What is in here
+
+```
+templates/theme/
+  blocks/card/                image, title and link
+  blocks/cta/                 a button that shows only while a switch is on
+  blocks/profile/             many field types in tabs, filled in a dialog
+  fields/post/                post fields as folders
+  inc/page-fields.php         a field group for pages, in PHP
+  inc/options-page.php        an options page with tabs
+  inc/extend-button.php       a field on the core Button block
+  template-parts/             read post fields and options in a template
+  functions-easy-fields.php   loads the files of inc/
+vscode/                       snippets for Visual Studio Code
+tests/                        the check of this repository
+```
+
+The folders `blocks/` and `fields/` are read on their own. For the files in
+`inc/`, copy `inc/` and `functions-easy-fields.php` into your theme and add
+this to your `functions.php`:
+
+```php
+require get_stylesheet_directory() . '/functions-easy-fields.php';
+```
+
+The names start with `acme`. Rename them before you use them.
+
+## Field types
+
+| Type | Options |
+|---|---|
+| `string` | `enum` |
+| `integer`, `number` | `enum`, `minimum`, `maximum`, `multipleOf` |
+| `boolean` | |
+| `textarea` | `rows`, `maxlength`, `new_lines`, `placeholder` |
+| `wysiwyg` | `tabs`, `toolbar`, `media_upload` |
+| `true_false` | `message` |
+| `select` | `choices`, `allow_null`, `placeholder`, `multiple` |
+| `radio`, `button_group` | `choices`, `allow_null` |
+| `checkbox` | `choices`, `layout` |
+| `image` | `size`, `mime_types`, `alt_required` |
+| `file` | `mime_types` |
+| `link` | `with_title`, `appearance` |
+| `color` | `gradients`, `custom` |
+| `date_picker`, `date_time_picker` | `first_day` |
+| `time_picker` | |
+| `oembed` | `width`, `height` |
+| `email`, `url`, `tel` | |
+| `tab`, `accordion`, `message` | `placement`, `open`, `message`; they group the fields after them |
+
+Fields take `label`, `help`, `default`, `required`, `validate` and
+`conditions` as well.
+
+## Visual Studio Code
+
+The folder `vscode/` is an extension with snippets. Type `ef-` in a PHP file
+to see them. How to install it: [vscode/README.md](vscode/README.md).
+
+## Checks
+
+```sh
+php tests/check.php /path/to/wp-content/plugins/easy-fields
+```
+
+It reads the plugin's code and checks every template and snippet against it:
+PHP syntax, function and filter names, field types and options, and each
+`render.php` against its fields. Run it before a pull request.
+
+## License
+
+GPL-2.0-or-later, see `LICENSE`. Copy freely into client work.
