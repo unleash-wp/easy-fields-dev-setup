@@ -60,7 +60,6 @@ templates/theme/
   inc/extend-button.php       a field on the core Button block
   template-parts/             read post fields and options in a template
   functions-easy-fields.php   loads the files of inc/
-vscode/                       snippets for Visual Studio Code
 tests/                        the check of this repository
 ```
 
@@ -102,8 +101,8 @@ Fields take `label`, `help`, `default`, `required`, `validate` and
 
 ## Visual Studio Code
 
-The folder `vscode/` is an extension with snippets. Type `ef-` in a PHP file
-to see them. How to install it: [vscode/README.md](vscode/README.md).
+Snippets for Visual Studio Code have their own repository:
+[easy-fields-vscode](https://github.com/unleash-wp/easy-fields-vscode).
 
 ## Checks
 
@@ -111,7 +110,7 @@ to see them. How to install it: [vscode/README.md](vscode/README.md).
 php tests/check.php /path/to/wp-content/plugins/easy-fields
 ```
 
-It reads the plugin's code and checks every template and snippet against it:
+It reads the plugin's code and checks every template against it:
 PHP syntax, function and filter names, field types and options, and each
 `render.php` against its fields. Run it before a pull request.
 
