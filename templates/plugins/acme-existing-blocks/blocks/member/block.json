@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "acme/member",
+	"title": "Team member",
+	"category": "design",
+	"attributes": {
+		"name": { "type": "string", "label": "Name", "default": "Alex Example" },
+		"role": { "type": "string", "label": "Role", "default": "Developer" }
+	},
+	"supports": { "autoRegister": true },
+	"render": "file:./render.php"
+}

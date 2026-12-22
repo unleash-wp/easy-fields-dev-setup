@@ -74,6 +74,7 @@ templates/timber/
 templates/plugins/
   acme-stars/                 your own field type, with a block that uses it
   acme-word-count/            a new option for the textarea field
+  acme-existing-blocks/       fields added to blocks you already have
 docs/                         the guides
 tests/                        the check of this repository
 ```
@@ -93,6 +94,23 @@ in the handbook explains how they work together.
 
 Copy the folders in `templates/plugins/` into `wp-content/plugins/` and activate
 them.
+
+## Blocks you already have
+
+[`acme-existing-blocks`](templates/plugins/acme-existing-blocks/acme-existing-blocks.php)
+shows how to add fields without rebuilding a block:
+
+| Your block | What you add |
+|---|---|
+| `register_block_type( 'name', array )` in PHP | `easy_fields` in that array |
+| A folder with `block.json` and no JavaScript of its own | `easy_fields` in the second argument of `register_block_type()` |
+| A block with its own JavaScript, or from another plugin | `easy_fields_extend_block()` |
+
+Keep the attributes you have, with their names, so saved posts keep their
+values. All three blocks still render when Easy Fields is off. One limit: when
+someone saves a post in the editor while it is off, WordPress drops the values of
+the new fields in the first two cases. Fields added with
+`easy_fields_extend_block()` keep a copy in the block.
 
 The names start with `acme`. Rename them before you use them.
 
