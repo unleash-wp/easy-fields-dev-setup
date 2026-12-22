@@ -75,12 +75,22 @@ function wp_mark_auto_generate_control_attributes( $args ) {
 }
 add_filter( 'register_block_type_args', 'wp_mark_auto_generate_control_attributes' );
 
-// Only the core block the templates extend.
+// What the templates register, by name. A folder is named by its block.json.
+$GLOBALS['block_types'] = array();
+function register_block_type( $block, $args = array() ) {
+	$meta = is_dir( $block ) ? json_decode( file_get_contents( "$block/block.json" ), true ) : array( 'name' => $block );
+	$GLOBALS['block_types'][ $meta['name'] ] = $args + $meta;
+}
+
+// Only the blocks the templates extend.
 class WP_Block_Type_Registry {
 	public static function get_instance(): self {
 		return new self();
 	}
 	public function get_registered( $name ) {
+		if ( isset( $GLOBALS['block_types'][ $name ] ) ) {
+			return (object) array( 'attributes' => $GLOBALS['block_types'][ $name ]['attributes'] ?? array() );
+		}
 		return 'core/button' === $name ? (object) array( 'attributes' => array( 'text' => array( 'type' => 'rich-text' ), 'url' => array( 'type' => 'string' ) ) ) : null;
 	}
 }

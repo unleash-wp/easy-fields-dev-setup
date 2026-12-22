@@ -71,8 +71,27 @@ foreach ( $all as $file ) {
 	++$files;
 }
 
+// Blocks a plugin registers itself: the fields, and the render files of its folders against them.
+acme_existing_blocks_register();
+$own = $GLOBALS['block_types'];
+foreach ( array( 'acme/notice' => '', 'acme/member' => 'member', 'acme/quote' => 'quote' ) as $name => $folder ) {
+	$fields = $own[ $name ]['easy_fields'] ?? \UnleashWP\Fields\extended_blocks()[ $name ]['fields'] ?? array();
+	if ( ! $fields ) {
+		fail( "acme-existing-blocks: $name has no fields" );
+		continue;
+	}
+	$args = isset( $own[ $name ]['easy_fields'] ) ? $own[ $name ] : array( 'extends' => $name, 'easy_fields' => $fields );
+	check_block( $args, "acme-existing-blocks $name" );
+	if ( '' === $folder ) {
+		continue;
+	}
+	foreach ( \UnleashWP\Fields\render_check\file( "$root/templates/plugins/acme-existing-blocks/blocks/$folder/render.php", $fields ) as $problem ) {
+		fail( "blocks/$folder/render.php:{$problem['path']} {$problem['message']}" );
+	}
+}
+
 // Block folders: the fields, and render.php against them.
-foreach ( array_merge( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ), glob( "$root/templates/plugins/*/blocks/*", GLOB_ONLYDIR ) ) as $folder ) {
+foreach ( array_merge( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ), array_map( 'dirname', glob( "$root/templates/plugins/*/blocks/*/block.php" ) ) ) as $folder ) {
 	$name = basename( $folder );
 	$args = require "$folder/block.php";
 	check_block( $args, "blocks/$name/block.php" );
@@ -132,8 +151,8 @@ foreach ( $GLOBALS['wrong'] as $text ) {
 	fail( "templates/theme/inc: $text" );
 }
 $registered = count( \UnleashWP\Fields\post_groups() ) + count( \UnleashWP\Fields\options_pages() ) + count( \UnleashWP\Fields\extended_blocks() );
-if ( 3 !== $registered ) {
-	fail( "templates/theme/inc: expected a post group, an options page and an extended block, got $registered" );
+if ( 4 !== $registered ) {
+	fail( "templates: expected a post group, an options page and two extended blocks, got $registered" );
 }
 foreach ( \UnleashWP\Fields\extended_blocks() as $target => $entry ) {
 	check_block( array( 'extends' => $target, 'easy_fields' => $entry['fields'] ), "extends $target" );

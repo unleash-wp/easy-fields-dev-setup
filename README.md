@@ -6,7 +6,30 @@ PHP-only blocks of WordPress, for your posts and for options pages. Copy what
 you need into your theme.
 
 Easy Fields needs WordPress 7.2+ and PHP 8.1+. The examples are written for
-version 0.2.0.
+version 1.0.0.
+
+## Blocks you already have
+
+[`acme-existing-blocks`](templates/plugins/acme-existing-blocks/acme-existing-blocks.php)
+shows how to add fields without rebuilding a block:
+
+| Your block | What you add |
+|---|---|
+| `register_block_type( 'name', array )` in PHP | `easy_fields` in that array |
+| A folder with `block.json` and no JavaScript of its own | `easy_fields` in the second argument of `register_block_type()` |
+| A block with its own JavaScript, or from another plugin | `easy_fields_extend_block()` |
+
+Keep the attributes you have, with their names, so saved posts keep their
+values. All three blocks still render when Easy Fields is off.
+
+A PHP-only block that sets `autoRegister` itself loses the new values when a post
+is saved in the editor while Easy Fields is off. The template shows the way
+around it: `acme_existing_blocks_keep_values()` declares the fields as plain
+attributes during that time. In a new block, leave `autoRegister` out; Easy Fields
+sets it. Fields added with `easy_fields_extend_block()` keep a copy in the block.
+
+Copy the folder into `wp-content/plugins/` and activate it. The names start with
+`acme`. Rename them before you use them.
 
 ## In 2 minutes
 
@@ -22,7 +45,8 @@ my-theme/blocks/card/block.php    name, title and fields
 my-theme/blocks/card/render.php   the output
 ```
 
-There is no build step and no `block.json`. The folder registers the block.
+There is no build step and no `block.json`. The folder registers the block. It is
+a shortcut: `register_block_type()` with `easy_fields` works too.
 
 **3. Use it.** Open a page, add the **Card** block and fill in its image, title
 and link.
@@ -72,6 +96,7 @@ templates/timber/
   blocks/timber-card/         the card block for a theme with Timber
   views/timber-card.twig      its output in Twig
 templates/plugins/
+  acme-existing-blocks/       fields added to blocks you already have
   acme-stars/                 your own field type, with a block that uses it
   acme-word-count/            a new option for the textarea field
 docs/                         the guides
@@ -93,8 +118,6 @@ in the handbook explains how they work together.
 
 Copy the folders in `templates/plugins/` into `wp-content/plugins/` and activate
 them.
-
-The names start with `acme`. Rename them before you use them.
 
 ## Field types
 
