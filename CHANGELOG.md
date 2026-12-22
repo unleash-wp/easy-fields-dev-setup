@@ -6,3 +6,4 @@
 - The VS Code snippets have their own repository, easy-fields-vscode.
 - Guides for all field types, for extending fields, for your own field type and for AI assistants.
 - Two plugin templates: a star rating field type and a word count for the textarea field.
+- The README lists the Twig snippets of the VS Code extension.

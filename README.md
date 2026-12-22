@@ -123,6 +123,26 @@ from the Visual Studio Marketplace to write blocks and fields with a few
 keystrokes. The [handbook](https://support.unleash-wp.com/en/guides/easy-fields/vscode-snippets)
 shows how, and the code is in [easy-fields-vscode](https://github.com/unleash-wp/easy-fields-vscode).
 
+### Twig snippets
+
+The extension also has snippets for themes with
+[Timber](https://timber.github.io/docs/v2/) 2.1 or newer. You need version 1.1.0
+of the extension or newer.
+
+| Prefix | Inserts | Goes into |
+|---|---|---|
+| `ef-render-twig` | The code that hands a block to Twig | `blocks/<slug>/render.php` |
+| `ef-twig-block` | A template with an image and a title | `views/<name>.twig` |
+| `ef-twig-get` | A value, escaped | the template of a block |
+| `ef-twig-get-html` | A value that is ready to print, such as an image | the template of a block |
+| `ef-twig-get-link` | A link with address and title | the template of a block |
+| `ef-twig-get-post` | A post field | a theme template with `post` |
+| `ef-twig-get-option` | A value of an options page | a Twig template |
+| `ef-twig-if` | A condition, for example for a switch | the template of a block |
+
+[Timber and Twig](https://support.unleash-wp.com/en/guides/easy-fields/timber-twig)
+in the handbook explains how they work together.
+
 ## Checks
 
 ```sh
