@@ -13,6 +13,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'init', 'acme_existing_blocks_register' );
+add_filter( 'register_block_type_args', 'acme_existing_blocks_keep_values', 10, 2 );
+
+/**
+ * While Easy Fields is off, a save in the editor would drop the values of attributes WordPress does not know.
+ *
+ * @param array<string,mixed> $args
+ * @return array<string,mixed>
+ */
+function acme_existing_blocks_keep_values( array $args, string $name ): array {
+	// The type each field stores. Case 3 needs none: easy_fields_extend_block() keeps its own copy.
+	$fields = array(
+		'acme/notice' => array( 'photo' => 'integer', 'more' => 'string' ),
+		'acme/member' => array( 'portrait' => 'integer' ),
+	);
+	if ( function_exists( 'easy_fields_get' ) || ! isset( $fields[ $name ] ) ) {
+		return $args;
+	}
+	foreach ( $fields[ $name ] as $key => $type ) {
+		$args['attributes'][ $key ] = array( 'type' => $type );
+	}
+	return $args;
+}
 
 function acme_existing_blocks_register(): void {
 	// Case 1: a PHP-only block. 'attributes' stay as they are, so saved posts keep their values.

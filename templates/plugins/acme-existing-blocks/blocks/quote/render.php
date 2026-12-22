@@ -3,6 +3,8 @@
  * @package acme-existing-blocks
  */
 
+defined( 'ABSPATH' ) || exit;
+
 // Without Easy Fields the quote prints without its source.
 $acme_source = function_exists( 'easy_fields_get' ) ? (array) easy_fields_get( 'source', $block, array( 'format' => 'array' ) ) : array();
 $acme_url    = esc_url( (string) ( $acme_source['url'] ?? '' ) );

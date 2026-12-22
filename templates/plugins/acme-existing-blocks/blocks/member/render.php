@@ -3,6 +3,8 @@
  * @package acme-existing-blocks
  */
 
+defined( 'ABSPATH' ) || exit;
+
 // Without Easy Fields the block prints name and role as before.
 $acme_portrait = function_exists( 'easy_fields_get' ) ? (string) easy_fields_get( 'portrait', $block, array( 'html' => true ) ) : '';
 ?>
