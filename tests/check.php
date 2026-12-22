@@ -81,6 +81,37 @@ foreach ( array_merge( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ), g
 	}
 }
 
+// Timber blocks: the plugin reads no Twig, so the template is checked here. It has the name of its block.
+$twig_source = file_get_contents( "$plugin/integrations/twig.php" );
+foreach ( glob( "$root/templates/timber/blocks/*", GLOB_ONLYDIR ) as $folder ) {
+	$name   = basename( $folder );
+	$args   = require "$folder/block.php";
+	$fields = $args['easy_fields'];
+	$view   = "$root/templates/timber/views/$name.twig";
+	check_block( $args, "timber/blocks/$name/block.php" );
+	if ( ! is_file( $view ) || ! str_contains( file_get_contents( "$folder/render.php" ), "'$name.twig'" ) ) {
+		fail( "timber/blocks/$name/render.php does not render views/$name.twig" );
+		continue;
+	}
+	$twig = file_get_contents( $view );
+	preg_match_all( "/\\w+\\( '([^']+)', block/", $twig, $reads );
+	if ( array_diff( $reads[1], array_keys( $fields ) ) || array_diff( array_keys( $fields ), $reads[1] ) ) {
+		fail( "timber/views/$name.twig does not read exactly the fields of its block" );
+	}
+	preg_match_all( '/\b(\w+)\(/', $twig, $calls );
+	foreach ( array_unique( $calls[1] ) as $call ) {
+		if ( ! preg_match( "/'$call'\s*=>/", $twig_source ) ) {
+			fail( "timber/views/$name.twig: $call() is no Twig function of the plugin" );
+		}
+	}
+	preg_match_all( '/\{\{(.*?)\}\}(?!\})/s', $twig, $prints );
+	foreach ( $prints[1] as $print ) {
+		if ( ! preg_match( '/\|esc_(html|url) $|^ wrapper\|raw $|\{ html: true \} \) $/', $print ) ) {
+			fail( "timber/views/$name.twig prints without escaping:$print" );
+		}
+	}
+}
+
 // Field folders, and the groups registered in code.
 $folder_fields = array();
 foreach ( glob( "$root/templates/theme/fields/*", GLOB_ONLYDIR ) as $type ) {

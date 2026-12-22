@@ -1,0 +1,15 @@
+{# Values are clean, not escaped. Text gets esc_html (Timber 2.1 or newer), the html form is ready to print. #}
+{% set title = easy_fields_get( 'title', block ) %}
+{% set link = easy_fields_get( 'url', block, { format: 'array' } ) %}
+<div {{ wrapper|raw }}>
+	{{ easy_fields_get( 'image', block, { html: true } ) }}
+	{% if title != '' %}
+		<h3>
+			{% if link %}
+				<a href="{{ link.url|esc_url }}"{% if link.target %} target="_blank" rel="noopener"{% endif %}>{{ title|esc_html }}</a>
+			{% else %}
+				{{ title|esc_html }}
+			{% endif %}
+		</h3>
+	{% endif %}
+</div>

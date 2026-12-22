@@ -68,6 +68,9 @@ templates/theme/
   inc/shared-fields.php       a field you write once and use in many places
   template-parts/             read post fields and options in a template
   functions-easy-fields.php   loads the files of inc/
+templates/timber/
+  blocks/timber-card/         the card block for a theme with Timber
+  views/timber-card.twig      its output in Twig
 templates/plugins/
   acme-stars/                 your own field type, with a block that uses it
   acme-word-count/            a new option for the textarea field
@@ -82,6 +85,11 @@ this to your `functions.php`:
 ```php
 require get_stylesheet_directory() . '/functions-easy-fields.php';
 ```
+
+If your theme uses [Timber](https://timber.github.io/docs/v2/) 2.1 or newer, copy
+`blocks/` and `views/` from `templates/timber/` into your theme.
+[Timber and Twig](https://support.unleash-wp.com/en/guides/easy-fields/timber-twig)
+in the handbook explains how they work together.
 
 Copy the folders in `templates/plugins/` into `wp-content/plugins/` and activate
 them.
@@ -125,9 +133,8 @@ shows how, and the code is in [easy-fields-vscode](https://github.com/unleash-wp
 
 ### Twig snippets
 
-The extension also has snippets for themes with
-[Timber](https://timber.github.io/docs/v2/) 2.1 or newer. You need version 1.1.0
-of the extension or newer.
+The extension also has snippets for themes with Timber 2.1 or newer. You need
+version 1.1.0 of the extension or newer.
 
 | Prefix | Inserts | Goes into |
 |---|---|---|
@@ -140,8 +147,7 @@ of the extension or newer.
 | `ef-twig-get-option` | A value of an options page | a Twig template |
 | `ef-twig-if` | A condition, for example for a switch | the template of a block |
 
-[Timber and Twig](https://support.unleash-wp.com/en/guides/easy-fields/timber-twig)
-in the handbook explains how they work together.
+A finished template to copy is in `templates/timber/`.
 
 ## Checks
 
@@ -151,7 +157,7 @@ php tests/check.php /path/to/wp-content/plugins/easy-fields
 
 It reads the plugin's code and checks every template against it:
 PHP syntax, function and filter names, field types and options, each
-`render.php` against its fields, and the examples in `docs/`. Run it before a pull request.
+`render.php` and Twig template against its fields, and the examples in `docs/`. Run it before a pull request.
 
 ## License
 
