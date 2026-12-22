@@ -53,6 +53,12 @@ function __( $text, $domain = 'default' ) {
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text );
 }
+function plugins_url( $path = '', $plugin = '' ) {
+	return $path;
+}
+function wp_register_script( $handle, ...$more ) {
+	return true;
+}
 function wp_parse_url( $url, $component = -1 ) {
 	return parse_url( $url, $component );
 }

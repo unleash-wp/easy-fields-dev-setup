@@ -47,6 +47,13 @@ easy_fields_get( 'image', $block, array( 'html' => true ) );    // ready to prin
 Values are clean, not escaped. Escape them where you print them, or ask for
 `'html' => true`.
 
+## Guides
+
+- [All field types](docs/field-types.md): every ID with its options and an example
+- [Extend a field that exists](docs/extend-fields.md): options, shared fields, own rules, new options
+- [Add your own field type](docs/custom-field-type.md): a new control for your PHP-only blocks
+- [Build with an AI assistant](docs/ai.md): prompts and the connection to your site
+
 ## What is in here
 
 ```
@@ -58,8 +65,13 @@ templates/theme/
   inc/page-fields.php         a field group for pages, in PHP
   inc/options-page.php        an options page with tabs
   inc/extend-button.php       a field on the core Button block
+  inc/shared-fields.php       a field you write once and use in many places
   template-parts/             read post fields and options in a template
   functions-easy-fields.php   loads the files of inc/
+templates/plugins/
+  acme-stars/                 your own field type, with a block that uses it
+  acme-word-count/            a new option for the textarea field
+docs/                         the guides
 tests/                        the check of this repository
 ```
 
@@ -71,9 +83,14 @@ this to your `functions.php`:
 require get_stylesheet_directory() . '/functions-easy-fields.php';
 ```
 
+Copy the folders in `templates/plugins/` into `wp-content/plugins/` and activate
+them.
+
 The names start with `acme`. Rename them before you use them.
 
 ## Field types
+
+[All field types](docs/field-types.md) has an example for each one.
 
 | Type | Options |
 |---|---|
@@ -113,8 +130,8 @@ php tests/check.php /path/to/wp-content/plugins/easy-fields
 ```
 
 It reads the plugin's code and checks every template against it:
-PHP syntax, function and filter names, field types and options, and each
-`render.php` against its fields. Run it before a pull request.
+PHP syntax, function and filter names, field types and options, each
+`render.php` against its fields, and the examples in `docs/`. Run it before a pull request.
 
 ## License
 

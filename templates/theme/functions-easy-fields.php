@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require __DIR__ . '/inc/shared-fields.php';
 require __DIR__ . '/inc/page-fields.php';
 require __DIR__ . '/inc/options-page.php';
 require __DIR__ . '/inc/extend-button.php';

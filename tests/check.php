@@ -20,6 +20,11 @@ foreach ( glob( $plugin . '/fields/*/*.php' ) as $file ) {
 	require_once $file;
 }
 
+// The plugin templates add a type and an option, so they load before the first check.
+foreach ( glob( "$root/templates/plugins/*/*.php" ) as $file ) {
+	require $file;
+}
+
 $fail = 0;
 function fail( string $text ): void {
 	global $fail;
@@ -59,13 +64,15 @@ $texts = '';
 $files = 0;
 foreach ( $all as $file ) {
 	$code = file_get_contents( $file->getPathname() );
-	lint( $code, substr( $file->getPathname(), strlen( $root ) + 1 ) );
+	if ( 'php' === $file->getExtension() ) {
+		lint( $code, substr( $file->getPathname(), strlen( $root ) + 1 ) );
+	}
 	$texts .= $code;
 	++$files;
 }
 
 // Block folders: the fields, and render.php against them.
-foreach ( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ) as $folder ) {
+foreach ( array_merge( glob( "$root/templates/theme/blocks/*", GLOB_ONLYDIR ), glob( "$root/templates/plugins/*/blocks/*", GLOB_ONLYDIR ) ) as $folder ) {
 	$name = basename( $folder );
 	$args = require "$folder/block.php";
 	check_block( $args, "blocks/$name/block.php" );
@@ -134,13 +141,88 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $plugin
 		$source .= file_get_contents( $file->getPathname() );
 	}
 }
-foreach ( array( 'README.md' ) as $file ) {
-	$texts .= file_get_contents( "$root/$file" );
+$texts .= file_get_contents( "$root/README.md" );
+foreach ( glob( "$root/docs/*.md" ) as $file ) {
+	$texts .= file_get_contents( $file );
 }
-preg_match_all( '/\beasy_fields_[a-z_]*[a-z]\b/', $texts, $found );
+preg_match_all( '/\b(?:easy|unleashwp)_fields_[a-z_]*[a-z]\b/', $texts, $found );
 foreach ( array_unique( $found[0] ) as $name ) {
 	if ( ! preg_match( "/function $name\\(|'$name'/", $source ) ) {
 		fail( "$name is not in the plugin" );
+	}
+}
+
+// The abilities named in the guides exist.
+preg_match_all( '#(?<!guides/)\beasy-fields/([a-z]+(?:-[a-z]+)+)\b#', file_get_contents( "$root/docs/ai.md" ), $abilities );
+foreach ( array_unique( $abilities[1] ) as $name ) {
+	if ( ! preg_match( "/'$name'\s*=>/", $source ) ) {
+		fail( "docs/ai.md: no ability easy-fields/$name" );
+	}
+}
+
+// PHP in the guides: a list of fields is checked as fields, everything else for its syntax.
+$shown = array();
+foreach ( glob( "$root/docs/*.md" ) as $file ) {
+	$short = 'docs/' . basename( $file );
+	preg_match_all( '/^```php\n(.*?)^```/ms', file_get_contents( $file ), $blocks );
+	foreach ( $blocks[1] as $code ) {
+		if ( ! str_starts_with( $code, "'" ) ) {
+			lint( "<?php\n$code", $short );
+			continue;
+		}
+		$fields = eval( "return array( $code );" );
+		$fields = $fields['easy_fields'] ?? $fields;
+		check_fields( $fields, $short );
+		if ( 'docs/field-types.md' === $short ) {
+			foreach ( $fields as $field ) {
+				$shown[ $field['type'] ] = ( $shown[ $field['type'] ] ?? array() ) + $field;
+			}
+		}
+	}
+}
+
+// docs/field-types.md shows every type with every option.
+$guide = file_get_contents( "$root/docs/field-types.md" );
+foreach ( \UnleashWP\Fields\validate\catalogue() as $type ) {
+	$name = $type['name'];
+	if ( str_contains( $name, '/' ) ) {
+		continue;
+	}
+	if ( ! isset( $shown[ $name ] ) || ! str_contains( $guide, "| [`$name`](#" ) ) {
+		fail( "docs/field-types.md: $name is missing in the table or the examples" );
+	}
+	foreach ( array_keys( $type['options'] ) as $option ) {
+		if ( 'word_count' !== $option && ! isset( $shown[ $name ][ $option ] ) && ! str_contains( $guide, "- `$option`" ) ) {
+			fail( "docs/field-types.md: $name has no example of $option" );
+		}
+	}
+}
+
+// docs/extend-fields.md names the right script for each type.
+$guide = file_get_contents( "$root/docs/extend-fields.md" );
+foreach ( \UnleashWP\Fields\types() as $name => $type ) {
+	if ( ! str_contains( $name, '/' ) && ! preg_match( "/^\\|.*`$name`.*\\| `{$type['script']}` \\|$/m", $guide ) ) {
+		fail( "docs/extend-fields.md: $name does not name {$type['script']}" );
+	}
+}
+
+// Links between the files of this repository.
+foreach ( array_merge( array( "$root/README.md" ), glob( "$root/docs/*.md" ) ) as $file ) {
+	$text = file_get_contents( $file );
+	preg_match_all( '/\]\((?!https?:)([^)#]*)(?:#([^)]*))?\)/', $text, $links, PREG_SET_ORDER );
+	foreach ( $links as $link ) {
+		$target = '' === $link[1] ? $file : dirname( $file ) . '/' . $link[1];
+		if ( ! file_exists( $target ) ) {
+			fail( basename( $file ) . ": no file {$link[1]}" );
+			continue;
+		}
+		if ( isset( $link[2] ) ) {
+			preg_match_all( '/^#+ (.*)$/m', file_get_contents( $target ), $heads );
+			$anchors = array_map( static fn( $head ) => str_replace( ' ', '-', preg_replace( '/[^a-z0-9_ -]/', '', strtolower( $head ) ) ), $heads[1] );
+			if ( ! in_array( $link[2], $anchors, true ) ) {
+				fail( basename( $file ) . ": no heading #{$link[2]}" );
+			}
+		}
 	}
 }
 

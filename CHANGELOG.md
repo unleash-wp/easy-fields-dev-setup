@@ -4,3 +4,5 @@
 
 - First version: theme templates and a check script for Easy Fields 0.2.0.
 - The VS Code snippets have their own repository, easy-fields-vscode.
+- Guides for all field types, for extending fields, for your own field type and for AI assistants.
+- Two plugin templates: a star rating field type and a word count for the textarea field.
