@@ -6,7 +6,7 @@ PHP-only blocks of WordPress, for your posts and for options pages. Copy what
 you need into your theme.
 
 Easy Fields needs WordPress 7.2+ and PHP 8.1+. The examples are written for
-version 0.2.0.
+version 1.0.0.
 
 ## Blocks you already have
 
