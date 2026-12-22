@@ -101,8 +101,10 @@ Fields take `label`, `help`, `default`, `required`, `validate` and
 
 ## Visual Studio Code
 
-Snippets for Visual Studio Code have their own repository:
-[easy-fields-vscode](https://github.com/unleash-wp/easy-fields-vscode).
+Install [Easy Fields Snippets](https://marketplace.visualstudio.com/items?itemName=unleash-wp.easy-fields-snippets)
+from the Visual Studio Marketplace to write blocks and fields with a few
+keystrokes. The [handbook](https://support.unleash-wp.com/en/guides/easy-fields/vscode-snippets)
+shows how, and the code is in [easy-fields-vscode](https://github.com/unleash-wp/easy-fields-vscode).
 
 ## Checks
 
